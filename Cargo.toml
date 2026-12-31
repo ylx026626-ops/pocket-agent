@@ -1,0 +1,55 @@
+[package]
+name = "pocket-agent"
+version = "0.1.0"
+edition = "2021"
+license = "MIT"
+description = "2 MB pure-Rust, zero-C-dependency portable AI Agent CLI for USB drives, low-RAM Linux servers, and ephemeral zero-trace sessions"
+repository = "https://github.com/ylx026626-ops/pocket-agent"
+readme = "README.md"
+keywords = ["ai", "agent", "cli", "portable", "mcp"]
+categories = ["command-line-utilities"]
+publish = false
+
+[dependencies]
+# No implicit TLS backend. S2 passes the provider to ClientConfig explicitly.
+rustls = { version = "=0.23.49", default-features = false, features = ["std", "tls12"] }
+rustls-rustcrypto = { version = "=0.1.0-pre.0", default-features = false, features = ["std", "tls12", "zeroize"] }
+webpki-roots = "=1.0.12"
+
+chacha20poly1305 = { version = "=0.11.0", default-features = false, features = ["alloc", "zeroize"] }
+pbkdf2 = { version = "=0.13.0", default-features = false, features = ["hmac"] }
+sha2 = { version = "=0.11.3", default-features = false, features = ["zeroize"] }
+hmac = { version = "=0.13.0", default-features = false, features = ["zeroize"] }
+getrandom = "=0.4.4"
+zeroize = { version = "=1.9.2", features = ["std"] }
+
+flate2 = { version = "=1.2.0", default-features = false, features = ["rust_backend", "runtime_detection"] }
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+regex-lite = "=0.1.9"
+
+[target.'cfg(unix)'.dependencies]
+libc = "=0.2.192"
+
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
+
+# Phase 5 keeps the original three overrides and the measured ChaCha pair.
+[profile.release.package.sha2]
+opt-level = 3
+
+[profile.release.package.miniz_oxide]
+opt-level = 3
+
+[profile.release.package.regex-lite]
+opt-level = 3
+
+[profile.release.package.chacha20]
+opt-level = 3
+
+[profile.release.package.poly1305]
+opt-level = 3

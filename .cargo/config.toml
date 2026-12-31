@@ -1,0 +1,10 @@
+# Leave RUSTFLAGS and CARGO_ENCODED_RUSTFLAGS unset. Either overrides these
+# target flags, breaking the GNU RNG selection or the self-contained musl link.
+[target.x86_64-pc-windows-gnu]
+# Use the system advapi32 import library. ProcessPrng's raw-dylib binding
+# otherwise requires a separate dlltool.exe on PATH on this GNU toolchain.
+rustflags = ["--cfg", 'getrandom_backend="windows_legacy"']
+
+[target.x86_64-unknown-linux-musl]
+linker = "rust-lld"
+rustflags = ["-C", "link-self-contained=yes"]
